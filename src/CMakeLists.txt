@@ -1,0 +1,18 @@
+idf_component_register(
+    SRCS 
+        "main.c"
+        "display.c"
+        "touch.c"
+        "backlight.c"
+        "Cat_normal.c"
+        "ui.c"
+        "timing_config.c"
+        "uart_console.c"
+    INCLUDE_DIRS 
+        "."
+    REQUIRES
+        driver
+        esp_lcd
+        esp_timer
+        nvs_flash
+)

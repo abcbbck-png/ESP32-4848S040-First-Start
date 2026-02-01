@@ -1,0 +1,11 @@
+dependencies:
+  idf:
+    version: ">=5.1"
+  espressif/esp_lcd_st7701:
+    version: "^2.0.2"
+  espressif/esp_lcd_panel_io_additions:
+    version: "^1.0.1"
+  espressif/esp_lcd_touch_gt911:
+    version: "^1.2.0"
+  lvgl/lvgl:
+    version: "^9.2.0"
