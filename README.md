@@ -1,6 +1,6 @@
 # ESP32-4848S040 First Start
 
-[![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP--IDF%20v5.5-orange?logo=platformio)](https://platformio.org/)
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-orange?logo=espressif)](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/)
 [![ESP32-S3](https://img.shields.io/badge/ESP32--S3-N16R8-blue?logo=espressif)](https://www.espressif.com/)
 [![LVGL](https://img.shields.io/badge/LVGL-9.x-green?logo=lvgl)](https://lvgl.io/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -79,8 +79,7 @@ A complete **ready-to-use** starter project for the **ESP32-S3 4.0" 480×480 RGB
 
 ### Prerequisites
 
-- [Visual Studio Code](https://code.visualstudio.com/)
-- [PlatformIO IDE Extension](https://platformio.org/install/ide?install=vscode)
+- [ESP-IDF v5.5+](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/index.html) (installed and environment exported)
 
 ### Build & Flash
 
@@ -90,21 +89,20 @@ git clone https://github.com/abcbbck-png/ESP32-4848S040-First-Start.git
 cd ESP32-4848S040-First-Start
 
 # Build the project
-pio run
+idf.py set-target esp32s3
+idf.py build
 
 # Upload to device
-pio run -t upload
+idf.py -p /dev/ttyUSB0 flash
 
 # Monitor serial output
-pio device monitor
+idf.py -p /dev/ttyUSB0 monitor
 ```
-
-Or use the PlatformIO sidebar in VS Code: **Build** → **Upload** → **Monitor**
 
 ## Project Structure
 
 ```
-├── src/
+├── main/
 │   ├── main.c              # Application entry, LVGL task
 │   ├── display.c/h         # ST7701S RGB panel driver
 │   ├── touch.c/h           # GT911 touch driver
@@ -117,7 +115,7 @@ Or use the PlatformIO sidebar in VS Code: **Build** → **Upload** → **Monitor
 │   ├── espressif__esp_lcd_st7701/
 │   ├── espressif__esp_lcd_touch_gt911/
 │   └── lvgl__lvgl/
-├── platformio.ini          # Build configuration
+├── CMakeLists.txt          # Project CMake
 ├── sdkconfig.defaults      # ESP-IDF defaults
 ├── partitions.csv          # Flash partition table
 └── lv_conf.h               # LVGL configuration
@@ -145,7 +143,7 @@ Connect at **115200 baud** to adjust display timing on-the-fly:
 
 ### Display Timing
 
-Edit [board_config.h](src/board_config.h) for compile-time defaults:
+Edit [board_config.h](main/board_config.h) for compile-time defaults:
 
 ```c
 #define LCD_HSYNC_BACK_PORCH    0
@@ -166,21 +164,15 @@ Key settings in [lv_conf.h](lv_conf.h):
 
 ### Build Configuration
 
-Adjust in [platformio.ini](platformio.ini):
-
-```ini
-board_build.f_cpu = 240000000L
-board_upload.flash_size = 16MB
-board_build.flash_mode = qio
-```
+Adjust in [sdkconfig.defaults](sdkconfig.defaults) or via `idf.py menuconfig`.
 
 ## Using as a Base Project
 
 Recommended workflow for building your own application:
 
-1. **Replace the UI** — Modify `src/ui.c` with your own screens and logic
-2. **Add custom modules** — Create new `.c/.h` files in `src/` and register them in `src/CMakeLists.txt`
-3. **Add ESP-IDF components** — Declare new dependencies in `src/idf_component.yml`
+1. **Replace the UI** — Modify `main/ui.c` with your own screens and logic
+2. **Add custom modules** — Create new `.c/.h` files in `main/` and register them in `main/CMakeLists.txt`
+3. **Add ESP-IDF components** — Declare new dependencies in `main/idf_component.yml`
 4. **SDK-level settings** — Configure only via `sdkconfig.defaults` (avoid editing `sdkconfig` directly)
 
 > The project structure is intentionally modular — display, touch, and backlight drivers are decoupled from application logic.
