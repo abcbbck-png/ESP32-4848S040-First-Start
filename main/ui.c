@@ -17,6 +17,8 @@
 
 static const char *TAG = "ui";
 
+#define UI_UPDATE_INTERVAL_MS 1000
+
 static lv_style_t style_title;
 static lv_style_t style_card;
 static lv_style_t style_value;
@@ -445,7 +447,7 @@ esp_err_t ui_init(void)
     create_detail_tab(tab_details);
     create_settings_tab(tab_settings);
 
-    lv_timer_create(ui_update_timer_cb, 1000, NULL);
+    lv_timer_create(ui_update_timer_cb, UI_UPDATE_INTERVAL_MS, NULL);
 
     ESP_LOGI(TAG, "UI initialized");
     return ESP_OK;

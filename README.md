@@ -109,6 +109,8 @@ idf.py -p /dev/ttyUSB0 monitor
 3. Enter the inverter IP address (e.g., `192.168.1.50`) and press **Save**.
 4. The live dashboard will begin updating once WiFi connects.
 
+> **Security note:** WiFi credentials and inverter settings are stored in NVS. Enable NVS encryption in ESP-IDF for production deployments to protect sensitive data.
+
 ### OTA Updates
 
 When connected to WiFi, open a browser to `http://<device-ip>/` to upload a new firmware `.bin` file.

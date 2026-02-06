@@ -58,15 +58,20 @@ static void status_update_ip(const esp_netif_ip_info_t *ip_info)
     status_unlock();
 }
 
-static void status_update_rssi(void)
+static void status_update_rssi_locked(void)
 {
     wifi_ap_record_t ap_info;
     if (esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK) {
-        status_lock();
         s_status.rssi = ap_info.rssi;
         snprintf(s_status.ssid, sizeof(s_status.ssid), "%s", (const char *)ap_info.ssid);
-        status_unlock();
     }
+}
+
+static void status_update_rssi(void)
+{
+    status_lock();
+    status_update_rssi_locked();
+    status_unlock();
 }
 
 static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
@@ -259,8 +264,8 @@ void wifi_manager_get_status(wifi_manager_status_t *status)
     if (!status) {
         return;
     }
-    status_update_rssi();
     status_lock();
+    status_update_rssi_locked();
     *status = s_status;
     status_unlock();
 }

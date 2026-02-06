@@ -15,6 +15,8 @@
 
 static const char *TAG = "ota";
 
+#define OTA_REBOOT_DELAY_MS 1000
+
 static httpd_handle_t s_server = NULL;
 
 static const char *s_ota_page =
@@ -63,11 +65,12 @@ static esp_err_t ota_post_handler(httpd_req_t *req)
         return err;
     }
 
-    int remaining = req->content_len;
+    size_t remaining = (size_t)req->content_len;
     uint8_t buffer[1024];
 
     while (remaining > 0) {
-        int recv_len = httpd_req_recv(req, (char *)buffer, (remaining > (int)sizeof(buffer)) ? sizeof(buffer) : remaining);
+        size_t to_read = remaining > sizeof(buffer) ? sizeof(buffer) : remaining;
+        int recv_len = httpd_req_recv(req, (char *)buffer, (int)to_read);
         if (recv_len == HTTPD_SOCK_ERR_TIMEOUT) {
             continue;
         }
@@ -80,7 +83,7 @@ static esp_err_t ota_post_handler(httpd_req_t *req)
         if (err != ESP_OK) {
             break;
         }
-        remaining -= recv_len;
+        remaining -= (size_t)recv_len;
     }
 
     if (err == ESP_OK) {
@@ -97,7 +100,7 @@ static esp_err_t ota_post_handler(httpd_req_t *req)
     }
 
     httpd_resp_sendstr(req, "Update successful. Rebooting...");
-    vTaskDelay(pdMS_TO_TICKS(1000));
+    vTaskDelay(pdMS_TO_TICKS(OTA_REBOOT_DELAY_MS));
     esp_restart();
     return ESP_OK;
 }

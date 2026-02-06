@@ -19,6 +19,8 @@
 
 #define FRONIUS_POLL_INTERVAL_MS 5000
 #define FRONIUS_HTTP_BUFFER_SIZE 4096
+#define FRONIUS_TASK_STACK_SIZE 6144
+#define FRONIUS_TASK_PRIORITY 5
 
 static const char *TAG = "fronius";
 
@@ -229,7 +231,7 @@ esp_err_t fronius_api_start(void)
     s_data.inverter_status = -1;
     snprintf(s_data.error, sizeof(s_data.error), "Waiting for data");
 
-    if (xTaskCreate(fronius_task, "fronius", 6144, NULL, 5, NULL) != pdPASS) {
+    if (xTaskCreate(fronius_task, "fronius", FRONIUS_TASK_STACK_SIZE, NULL, FRONIUS_TASK_PRIORITY, NULL) != pdPASS) {
         return ESP_FAIL;
     }
 
