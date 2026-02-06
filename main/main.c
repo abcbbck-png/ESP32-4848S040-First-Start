@@ -28,6 +28,10 @@
 #include "ui.h"
 #include "timing_config.h"
 #include "uart_console.h"
+#include "app_settings.h"
+#include "wifi_manager.h"
+#include "fronius_api.h"
+#include "ota_server.h"
 
 static const char *TAG = "main";
 
@@ -208,7 +212,7 @@ void lvgl_unlock(void)
 void app_main(void)
 {
     ESP_LOGI(TAG, "=================================");
-    ESP_LOGI(TAG, "ESP32-S3 LVGL 9 Demo");
+    ESP_LOGI(TAG, "ESP32-S3 Fronius Monitor");
     ESP_LOGI(TAG, "Display: ST7701S 480x480");
     ESP_LOGI(TAG, "Touch: GT911");
     ESP_LOGI(TAG, "=================================");
@@ -218,6 +222,14 @@ void app_main(void)
     
     // Start UART console for timing adjustment
     ESP_ERROR_CHECK(uart_console_init());
+
+    // Load application settings
+    ESP_ERROR_CHECK(app_settings_init());
+
+    // Initialize WiFi and API polling
+    ESP_ERROR_CHECK(wifi_manager_init());
+    ESP_ERROR_CHECK(fronius_api_start());
+    ESP_ERROR_CHECK(ota_server_start());
     
     // Create LVGL mutex
     s_lvgl_mutex = xSemaphoreCreateMutex();

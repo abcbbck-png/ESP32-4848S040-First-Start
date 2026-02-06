@@ -4,15 +4,25 @@ idf_component_register(
         "display.c"
         "touch.c"
         "backlight.c"
-        "Cat_normal.c"
         "ui.c"
         "timing_config.c"
         "uart_console.c"
+        "app_settings.c"
+        "wifi_manager.c"
+        "fronius_api.c"
+        "ota_server.c"
     INCLUDE_DIRS 
         "."
     REQUIRES
+        app_update
+        cjson
         driver
         esp_lcd
+        esp_event
+        esp_http_client
+        esp_http_server
+        esp_netif
         esp_timer
+        esp_wifi
         nvs_flash
 )
