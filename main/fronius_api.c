@@ -73,7 +73,7 @@ static void fronius_status_text(int status_code, char *out_text, size_t text_len
         case 0: text = "Startup"; break;
         case 1: text = "Idle"; break;
         case 2: text = "Standby"; break;
-        case 3: text = "Startup"; break;
+        case 3: text = "Starting"; break;
         case 4: text = "Grid"; break;
         case 5: text = "Power"; break;
         case 7: text = "Running"; break;
