@@ -1,13 +1,14 @@
-# ESP32-4848S040 First Start
+# ESP32-4848S040 Fronius Monitor
 
 [![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-orange?logo=espressif)](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/)
 [![ESP32-S3](https://img.shields.io/badge/ESP32--S3-N16R8-blue?logo=espressif)](https://www.espressif.com/)
 [![LVGL](https://img.shields.io/badge/LVGL-9.x-green?logo=lvgl)](https://lvgl.io/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A complete **ready-to-use** starter project for the **ESP32-S3 4.0" 480×480 RGB LCD** development board (ESP32-4848S040). Built with **ESP-IDF framework** for maximum performance and flexibility. Includes properly configured display driver, touch support, and LVGL 9 demo UI.
+A complete **ready-to-use** ESP-IDF project for the **ESP32-S3 4.0" 480×480 RGB LCD** development board (ESP32-4848S040). Built with **ESP-IDF framework** and LVGL 9 to present live data from a Fronius Symo Gen24 inverter, plus WiFi provisioning and OTA updates.
 
 <p align="center">
+  <img src="docs/ui-preview.png" alt="Fronius UI Preview" height="400">
   <img src="docs/preview.jpg" alt="Demo Preview" height="400">
   <img src="docs/preview2.jpg" alt="Demo Preview" height="400">
 </p>
@@ -18,9 +19,11 @@ A complete **ready-to-use** starter project for the **ESP32-S3 4.0" 480×480 RGB
 - **ST7701S RGB Display** — 480×480 16-bit color, 60Hz refresh
 - **GT911 Capacitive Touch** — Touch I2C controller  
 - **LVGL 9** — Modern embedded GUI library
-- **PWM Backlight Control** — Smooth brightness adjustment via slider
+- **Fronius Solar API** — Live PV, grid, battery SOC, and daily energy data
+- **WiFi Provisioning** — Scan and store WiFi credentials and inverter IP (NVS)
+- **Web OTA Updates** — Upload firmware via browser on the local network
 - **Runtime Timing Adjustment** — UART console for display tuning without recompilation
-- **Persistent Settings** — NVS storage for timing parameters
+- **Persistent Settings** — NVS storage for timing parameters and user settings
 - **Clean Architecture** — Modular source files, easy to extend
 
 ## Hardware
@@ -99,6 +102,17 @@ idf.py -p /dev/ttyUSB0 flash
 idf.py -p /dev/ttyUSB0 monitor
 ```
 
+### First-Time Setup
+
+1. Open the **Settings** tab on the display.
+2. Tap **Scan** to list WiFi networks, select your SSID, and enter the password.
+3. Enter the inverter IP address (e.g., `192.168.1.50`) and press **Save**.
+4. The live dashboard will begin updating once WiFi connects.
+
+### OTA Updates
+
+When connected to WiFi, open a browser to `http://<device-ip>/` to upload a new firmware `.bin` file.
+
 ## Project Structure
 
 ```
@@ -107,9 +121,13 @@ idf.py -p /dev/ttyUSB0 monitor
 │   ├── display.c/h         # ST7701S RGB panel driver
 │   ├── touch.c/h           # GT911 touch driver
 │   ├── backlight.c/h       # PWM backlight control
-│   ├── ui.c/h              # LVGL demo interface
+│   ├── ui.c/h              # LVGL dashboards + settings UI
 │   ├── timing_config.c/h   # NVS-backed timing parameters
 │   ├── uart_console.c/h    # Runtime timing adjustment
+│   ├── app_settings.c/h    # Saved WiFi + inverter settings
+│   ├── wifi_manager.c/h    # WiFi connection + scan handling
+│   ├── fronius_api.c/h     # Fronius Solar API client
+│   ├── ota_server.c/h      # Web OTA server
 │   └── board_config.h      # Hardware pin definitions
 ├── managed_components/     # ESP Component Registry deps
 │   ├── espressif__esp_lcd_st7701/
