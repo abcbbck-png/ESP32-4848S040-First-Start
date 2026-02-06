@@ -120,7 +120,7 @@ static void update_wifi_labels(const wifi_manager_status_t *status)
         return;
     }
 
-    char text[96];
+    char text[128];
     if (status->state == WIFI_MANAGER_STATUS_CONNECTED) {
         snprintf(text, sizeof(text), "WiFi: %s %s", status->ssid, status->ip_addr);
     } else if (status->state == WIFI_MANAGER_STATUS_CONNECTING) {
@@ -162,8 +162,12 @@ static void update_scan_results(void)
     } else {
         size_t offset = 0;
         for (size_t i = 0; i < count && offset < sizeof(options); i++) {
-            offset += snprintf(options + offset, sizeof(options) - offset, "%s%s", results[i].ssid,
-                               (i + 1 < count) ? "\n" : "");
+            int written = snprintf(options + offset, sizeof(options) - offset, "%s%s", results[i].ssid,
+                                   (i + 1 < count) ? "\n" : "");
+            if (written < 0 || (size_t)written >= sizeof(options) - offset) {
+                break;
+            }
+            offset += (size_t)written;
         }
     }
 

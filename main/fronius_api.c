@@ -14,6 +14,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -81,6 +82,21 @@ static void fronius_status_text(int status_code, char *out_text, size_t text_len
     if (out_text && text_len > 0) {
         snprintf(out_text, text_len, "%s (%d)", text, status_code);
     }
+}
+
+static bool fronius_valid_ip(const char *ip)
+{
+    if (!ip || ip[0] == '\0') {
+        return false;
+    }
+
+    for (const char *p = ip; *p; ++p) {
+        if (!isdigit((unsigned char)*p) && *p != '.') {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 static esp_err_t fronius_http_get(const char *url, char *buffer, size_t buffer_size)
@@ -194,6 +210,12 @@ static void fronius_task(void *arg)
 
         if (!settings || settings->inverter_ip[0] == '\0') {
             fronius_set_error("Set inverter IP");
+            vTaskDelay(pdMS_TO_TICKS(FRONIUS_POLL_INTERVAL_MS));
+            continue;
+        }
+
+        if (!fronius_valid_ip(settings->inverter_ip)) {
+            fronius_set_error("Invalid inverter IP");
             vTaskDelay(pdMS_TO_TICKS(FRONIUS_POLL_INTERVAL_MS));
             continue;
         }

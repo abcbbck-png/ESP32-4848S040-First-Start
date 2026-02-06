@@ -63,7 +63,7 @@ static void status_update_rssi_locked(void)
     wifi_ap_record_t ap_info;
     if (esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK) {
         s_status.rssi = ap_info.rssi;
-        snprintf(s_status.ssid, sizeof(s_status.ssid), "%s", (const char *)ap_info.ssid);
+        strlcpy(s_status.ssid, (const char *)ap_info.ssid, sizeof(s_status.ssid));
     }
 }
 
@@ -187,8 +187,8 @@ esp_err_t wifi_manager_connect(void)
     }
 
     wifi_config_t wifi_config = { 0 };
-    snprintf((char *)wifi_config.sta.ssid, sizeof(wifi_config.sta.ssid), "%s", settings->wifi_ssid);
-    snprintf((char *)wifi_config.sta.password, sizeof(wifi_config.sta.password), "%s", settings->wifi_password);
+    strlcpy((char *)wifi_config.sta.ssid, settings->wifi_ssid, sizeof(wifi_config.sta.ssid));
+    strlcpy((char *)wifi_config.sta.password, settings->wifi_password, sizeof(wifi_config.sta.password));
     wifi_config.sta.threshold.authmode = WIFI_AUTH_OPEN;
     wifi_config.sta.pmf_cfg.capable = true;
     wifi_config.sta.pmf_cfg.required = false;
@@ -203,7 +203,7 @@ esp_err_t wifi_manager_connect(void)
     s_status.has_credentials = true;
     s_status.last_disconnect_reason = 0;
     s_status.state = WIFI_MANAGER_STATUS_CONNECTING;
-    snprintf(s_status.ssid, sizeof(s_status.ssid), "%s", settings->wifi_ssid);
+    strlcpy(s_status.ssid, settings->wifi_ssid, sizeof(s_status.ssid));
     status_unlock();
 
     ESP_LOGI(TAG, "Connecting to WiFi SSID: %s", settings->wifi_ssid);

@@ -15,7 +15,7 @@
 
 static const char *TAG = "ota";
 
-#define OTA_REBOOT_DELAY_MS 1000
+#define OTA_REBOOT_DELAY_MS 2000
 
 static httpd_handle_t s_server = NULL;
 
