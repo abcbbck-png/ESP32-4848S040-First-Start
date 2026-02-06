@@ -40,6 +40,13 @@ static const char *s_ota_page =
     "}\n"
     "</script></body></html>";
 
+static void ota_restart_task(void *arg)
+{
+    (void)arg;
+    vTaskDelay(pdMS_TO_TICKS(OTA_REBOOT_DELAY_MS));
+    esp_restart();
+}
+
 static esp_err_t ota_root_get_handler(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
@@ -100,8 +107,9 @@ static esp_err_t ota_post_handler(httpd_req_t *req)
     }
 
     httpd_resp_sendstr(req, "Update successful. Rebooting...");
-    vTaskDelay(pdMS_TO_TICKS(OTA_REBOOT_DELAY_MS));
-    esp_restart();
+    if (xTaskCreate(ota_restart_task, "ota_restart", 2048, NULL, 5, NULL) != pdPASS) {
+        ESP_LOGW(TAG, "Failed to schedule reboot task");
+    }
     return ESP_OK;
 }
 

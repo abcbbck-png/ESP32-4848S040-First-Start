@@ -18,6 +18,8 @@
 static const char *TAG = "ui";
 
 #define UI_UPDATE_INTERVAL_MS 1000
+#define UI_WIFI_SCAN_PLACEHOLDER "Scan to list"
+#define UI_WIFI_SCAN_EMPTY_LABEL "No networks found"
 
 static lv_style_t style_title;
 static lv_style_t style_card;
@@ -158,7 +160,7 @@ static void update_scan_results(void)
     char options[600] = { 0 };
 
     if (count == 0) {
-        snprintf(options, sizeof(options), "No networks found");
+        snprintf(options, sizeof(options), UI_WIFI_SCAN_EMPTY_LABEL);
     } else {
         size_t offset = 0;
         for (size_t i = 0; i < count && offset < sizeof(options); i++) {
@@ -171,11 +173,19 @@ static void update_scan_results(void)
         }
     }
 
+    if (options[0] == '\0') {
+        snprintf(options, sizeof(options), UI_WIFI_SCAN_EMPTY_LABEL);
+    }
     lv_dropdown_set_options(s_wifi_dropdown, options);
 
     const app_settings_t *settings = app_settings_get();
-    if (settings && settings->wifi_ssid[0] != '\0') {
-        lv_dropdown_set_selected(s_wifi_dropdown, 0);
+    if (count > 0 && settings && settings->wifi_ssid[0] != '\0') {
+        for (size_t i = 0; i < count; i++) {
+            if (strcmp(results[i].ssid, settings->wifi_ssid) == 0) {
+                lv_dropdown_set_selected(s_wifi_dropdown, (uint16_t)i);
+                break;
+            }
+        }
     }
 
     if (s_scan_status_label) {
@@ -283,7 +293,7 @@ static void save_button_cb(lv_event_t *e)
     char ssid[APP_SETTINGS_SSID_MAX_LEN + 1] = { 0 };
     lv_dropdown_get_selected_str(s_wifi_dropdown, ssid, sizeof(ssid));
 
-    if (strcmp(ssid, "Scan to list") == 0 || strcmp(ssid, "No networks found") == 0) {
+    if (strcmp(ssid, UI_WIFI_SCAN_PLACEHOLDER) == 0 || strcmp(ssid, UI_WIFI_SCAN_EMPTY_LABEL) == 0) {
         ssid[0] = '\0';
     }
 
@@ -417,7 +427,7 @@ static void create_settings_tab(lv_obj_t *tab)
         if (settings->wifi_ssid[0] != '\0') {
             lv_dropdown_set_options(s_wifi_dropdown, settings->wifi_ssid);
         } else {
-            lv_dropdown_set_options(s_wifi_dropdown, "Scan to list");
+            lv_dropdown_set_options(s_wifi_dropdown, UI_WIFI_SCAN_PLACEHOLDER);
         }
         lv_textarea_set_text(s_wifi_password, settings->wifi_password);
         lv_textarea_set_text(s_inverter_ip, settings->inverter_ip);

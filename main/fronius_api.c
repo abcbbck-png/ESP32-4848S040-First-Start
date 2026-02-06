@@ -76,6 +76,7 @@ static void fronius_status_text(int status_code, char *out_text, size_t text_len
         case 3: text = "Starting"; break;
         case 4: text = "Grid"; break;
         case 5: text = "Power"; break;
+        case 6: text = "Shutdown"; break;
         case 7: text = "Running"; break;
         default: text = "Unknown"; break;
     }
@@ -162,7 +163,7 @@ static esp_err_t fronius_parse_powerflow(const char *payload)
 
     float pv_power = site ? json_get_number(site, "P_PV", 0.0f) : 0.0f;
     float grid_power = site ? json_get_number(site, "P_Grid", 0.0f) : 0.0f;
-    float day_energy = site ? json_get_number(site, "E_Day", 0.0f) : 0.0f;
+    float day_energy_wh = site ? json_get_number(site, "E_Day", 0.0f) : 0.0f;
 
     float battery_soc = -1.0f;
     int inverter_status = -1;
@@ -186,7 +187,7 @@ static esp_err_t fronius_parse_powerflow(const char *payload)
     s_data.valid = true;
     s_data.pv_power_w = pv_power;
     s_data.grid_power_w = grid_power;
-    s_data.day_energy_kwh = day_energy / 1000.0f;
+    s_data.day_energy_kwh = day_energy_wh / 1000.0f;
     s_data.battery_soc = battery_soc;
     s_data.inverter_status = inverter_status;
     s_data.error[0] = '\0';
