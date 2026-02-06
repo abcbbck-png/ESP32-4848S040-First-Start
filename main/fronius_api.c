@@ -23,6 +23,18 @@
 #define FRONIUS_TASK_STACK_SIZE 6144
 #define FRONIUS_TASK_PRIORITY 5
 
+#define FRONIUS_KEY_BODY "Body"
+#define FRONIUS_KEY_DATA "Data"
+#define FRONIUS_KEY_SITE "Site"
+#define FRONIUS_KEY_PV_POWER "P_PV"
+#define FRONIUS_KEY_GRID_POWER "P_Grid"
+#define FRONIUS_KEY_DAY_ENERGY "E_Day"
+#define FRONIUS_KEY_INVERTERS "Inverters"
+#define FRONIUS_KEY_BATTERY "Battery"
+#define FRONIUS_KEY_BATTERY_SOC "SOC"
+#define FRONIUS_KEY_BATTERY_SOC_REL "SOCRel"
+#define FRONIUS_KEY_STATUS_CODE "StatusCode"
+
 static const char *TAG = "fronius";
 
 static fronius_data_t s_data;
@@ -130,6 +142,7 @@ static esp_err_t fronius_http_get(const char *url, char *buffer, size_t buffer_s
         return ESP_FAIL;
     }
 
+    err = ESP_OK;
     int total_read = 0;
     while (total_read < (int)(buffer_size - 1)) {
         int read = esp_http_client_read(client, buffer + total_read, buffer_size - 1 - total_read);
@@ -157,29 +170,29 @@ static esp_err_t fronius_parse_powerflow(const char *payload)
         return ESP_FAIL;
     }
 
-    cJSON *body = cJSON_GetObjectItemCaseSensitive(root, "Body");
-    cJSON *data = body ? cJSON_GetObjectItemCaseSensitive(body, "Data") : NULL;
-    cJSON *site = data ? cJSON_GetObjectItemCaseSensitive(data, "Site") : NULL;
+    cJSON *body = cJSON_GetObjectItemCaseSensitive(root, FRONIUS_KEY_BODY);
+    cJSON *data = body ? cJSON_GetObjectItemCaseSensitive(body, FRONIUS_KEY_DATA) : NULL;
+    cJSON *site = data ? cJSON_GetObjectItemCaseSensitive(data, FRONIUS_KEY_SITE) : NULL;
 
-    float pv_power = site ? json_get_number(site, "P_PV", 0.0f) : 0.0f;
-    float grid_power = site ? json_get_number(site, "P_Grid", 0.0f) : 0.0f;
-    float day_energy_wh = site ? json_get_number(site, "E_Day", 0.0f) : 0.0f;
+    float pv_power = site ? json_get_number(site, FRONIUS_KEY_PV_POWER, 0.0f) : 0.0f;
+    float grid_power = site ? json_get_number(site, FRONIUS_KEY_GRID_POWER, 0.0f) : 0.0f;
+    float day_energy_wh = site ? json_get_number(site, FRONIUS_KEY_DAY_ENERGY, 0.0f) : 0.0f;
 
     float battery_soc = -1.0f;
     int inverter_status = -1;
 
-    cJSON *inverters = data ? cJSON_GetObjectItemCaseSensitive(data, "Inverters") : NULL;
+    cJSON *inverters = data ? cJSON_GetObjectItemCaseSensitive(data, FRONIUS_KEY_INVERTERS) : NULL;
     if (cJSON_IsObject(inverters) && inverters->child) {
         cJSON *inv = inverters->child;
-        battery_soc = json_get_number(inv, "SOC", battery_soc);
-        inverter_status = (int)json_get_number(inv, "StatusCode", inverter_status);
+        battery_soc = json_get_number(inv, FRONIUS_KEY_BATTERY_SOC, battery_soc);
+        inverter_status = (int)json_get_number(inv, FRONIUS_KEY_STATUS_CODE, inverter_status);
     }
 
-    cJSON *battery = data ? cJSON_GetObjectItemCaseSensitive(data, "Battery") : NULL;
+    cJSON *battery = data ? cJSON_GetObjectItemCaseSensitive(data, FRONIUS_KEY_BATTERY) : NULL;
     if (cJSON_IsObject(battery)) {
-        battery_soc = json_get_number(battery, "SOC", battery_soc);
+        battery_soc = json_get_number(battery, FRONIUS_KEY_BATTERY_SOC, battery_soc);
         if (battery_soc < 0.0f) {
-            battery_soc = json_get_number(battery, "SOCRel", battery_soc);
+            battery_soc = json_get_number(battery, FRONIUS_KEY_BATTERY_SOC_REL, battery_soc);
         }
     }
 

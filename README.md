@@ -115,6 +115,8 @@ idf.py -p /dev/ttyUSB0 monitor
 
 When connected to WiFi, open a browser to `http://<device-ip>/` to upload a new firmware `.bin` file.
 
+> OTA uploads require the token configured in `main/ota_server.c` (`OTA_UPLOAD_TOKEN`). Update this value for production deployments or integrate your own authentication mechanism.
+
 ## Project Structure
 
 ```

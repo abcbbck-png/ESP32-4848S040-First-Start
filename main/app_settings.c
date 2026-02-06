@@ -71,14 +71,14 @@ const app_settings_t *app_settings_get(void)
 
 esp_err_t app_settings_update_wifi(const char *ssid, const char *password)
 {
-    snprintf(s_settings.wifi_ssid, sizeof(s_settings.wifi_ssid), "%s", ssid ? ssid : "");
-    snprintf(s_settings.wifi_password, sizeof(s_settings.wifi_password), "%s", password ? password : "");
+    strlcpy(s_settings.wifi_ssid, ssid ? ssid : "", sizeof(s_settings.wifi_ssid));
+    strlcpy(s_settings.wifi_password, password ? password : "", sizeof(s_settings.wifi_password));
     return settings_save();
 }
 
 esp_err_t app_settings_update_inverter_ip(const char *inverter_ip)
 {
-    snprintf(s_settings.inverter_ip, sizeof(s_settings.inverter_ip), "%s", inverter_ip ? inverter_ip : "");
+    strlcpy(s_settings.inverter_ip, inverter_ip ? inverter_ip : "", sizeof(s_settings.inverter_ip));
     return settings_save();
 }
 

@@ -241,6 +241,14 @@ static void update_fronius_labels(const fronius_data_t *data)
     }
 }
 
+static bool ui_is_placeholder_ssid(const char *ssid)
+{
+    if (!ssid) {
+        return true;
+    }
+    return strcmp(ssid, UI_WIFI_SCAN_PLACEHOLDER) == 0 || strcmp(ssid, UI_WIFI_SCAN_EMPTY_LABEL) == 0;
+}
+
 static void ui_update_timer_cb(lv_timer_t *timer)
 {
     (void)timer;
@@ -293,7 +301,7 @@ static void save_button_cb(lv_event_t *e)
     char ssid[APP_SETTINGS_SSID_MAX_LEN + 1] = { 0 };
     lv_dropdown_get_selected_str(s_wifi_dropdown, ssid, sizeof(ssid));
 
-    if (strcmp(ssid, UI_WIFI_SCAN_PLACEHOLDER) == 0 || strcmp(ssid, UI_WIFI_SCAN_EMPTY_LABEL) == 0) {
+    if (ui_is_placeholder_ssid(ssid)) {
         ssid[0] = '\0';
     }
 

@@ -12,10 +12,12 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <string.h>
 
 static const char *TAG = "ota";
 
 #define OTA_REBOOT_DELAY_MS 2000
+#define OTA_UPLOAD_TOKEN "changeme"
 
 static httpd_handle_t s_server = NULL;
 
@@ -26,6 +28,7 @@ static const char *s_ota_page =
     "</head><body>"
     "<h2>Firmware Update</h2>"
     "<p>Select a .bin firmware file to upload.</p>"
+    "<label>Token: <input type='password' id='token' placeholder='OTA token'></label><br/><br/>"
     "<input type='file' id='file' accept='.bin' />"
     "<button onclick='upload()'>Upload</button>"
     "<pre id='status'></pre>"
@@ -35,7 +38,8 @@ static const char *s_ota_page =
     "  const status=document.getElementById('status');\n"
     "  if(!file){status.textContent='Select a file first.';return;}\n"
     "  status.textContent='Uploading...';\n"
-    "  const resp=await fetch('/update',{method:'POST',body:file});\n"
+    "  const token=document.getElementById('token').value;\n"
+    "  const resp=await fetch('/update',{method:'POST',body:file,headers:{'X-OTA-Token': token}});\n"
     "  status.textContent=await resp.text();\n"
     "}\n"
     "</script></body></html>";
@@ -47,6 +51,19 @@ static void ota_restart_task(void *arg)
     esp_restart();
 }
 
+static bool ota_is_authorized(httpd_req_t *req)
+{
+    if (OTA_UPLOAD_TOKEN[0] == '\\0') {
+        return true;
+    }
+
+    char token[64] = { 0 };
+    if (httpd_req_get_hdr_value_str(req, "X-OTA-Token", token, sizeof(token)) == ESP_OK) {
+        return strcmp(token, OTA_UPLOAD_TOKEN) == 0;
+    }
+    return false;
+}
+
 static esp_err_t ota_root_get_handler(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
@@ -55,6 +72,11 @@ static esp_err_t ota_root_get_handler(httpd_req_t *req)
 
 static esp_err_t ota_post_handler(httpd_req_t *req)
 {
+    if (!ota_is_authorized(req)) {
+        httpd_resp_send_err(req, HTTPD_401_UNAUTHORIZED, "Unauthorized");
+        return ESP_FAIL;
+    }
+
     const esp_partition_t *update_partition = esp_ota_get_next_update_partition(NULL);
     if (!update_partition) {
         httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "No OTA partition");

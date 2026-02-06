@@ -225,7 +225,7 @@ esp_err_t wifi_manager_request_scan(void)
         .ssid = NULL,
         .bssid = NULL,
         .channel = 0,
-        .show_hidden = true,
+        .show_hidden = false,
         .scan_type = WIFI_SCAN_TYPE_ACTIVE,
     };
 
