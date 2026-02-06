@@ -32,6 +32,8 @@ typedef struct {
     bool has_credentials;
 } wifi_manager_status_t;
 
+
+
 typedef struct {
     char ssid[33];
     int8_t rssi;

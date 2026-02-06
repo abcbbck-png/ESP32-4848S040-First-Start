@@ -400,6 +400,10 @@ static void create_settings_tab(lv_obj_t *tab)
     lv_label_set_text(scan_label, "Scan");
     lv_obj_center(scan_label);
 
+    s_scan_status_label = lv_label_create(container);
+    lv_obj_add_style(s_scan_status_label, &style_muted, 0);
+    lv_label_set_text(s_scan_status_label, "");
+
     lv_obj_t *pass_label = lv_label_create(container);
     lv_obj_add_style(pass_label, &style_label, 0);
     lv_label_set_text(pass_label, "WiFi Password");
@@ -426,9 +430,7 @@ static void create_settings_tab(lv_obj_t *tab)
     lv_label_set_text(save_label, "Save");
     lv_obj_center(save_label);
 
-    s_scan_status_label = lv_label_create(container);
-    lv_obj_add_style(s_scan_status_label, &style_muted, 0);
-    lv_label_set_text(s_scan_status_label, "");
+   
 
     const app_settings_t *settings = app_settings_get();
     if (settings) {

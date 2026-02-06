@@ -9,3 +9,6 @@ dependencies:
     version: "^1.2.0"
   lvgl/lvgl:
     version: "^9.2.0"
+
+  espressif/cjson: 
+    version: "^1.7.19"

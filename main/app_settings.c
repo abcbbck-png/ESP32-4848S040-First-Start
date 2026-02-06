@@ -19,6 +19,12 @@ static app_settings_t s_settings;
 static void settings_reset(void)
 {
     memset(&s_settings, 0, sizeof(s_settings));
+    // Use Default values if needed, e.g.:
+    strlcpy(s_settings.wifi_ssid, "mywifi_ssid", sizeof(s_settings.wifi_ssid));
+    strlcpy(s_settings.wifi_password, "default_password", sizeof(s_settings.wifi_password));
+    strlcpy(s_settings.inverter_ip, "192.168.8.99", sizeof(s_settings.inverter_ip));
+
+
 }
 
 static esp_err_t settings_save(void)

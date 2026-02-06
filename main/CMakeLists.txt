@@ -15,7 +15,6 @@ idf_component_register(
         "."
     REQUIRES
         app_update
-        cjson
         driver
         esp_lcd
         esp_event

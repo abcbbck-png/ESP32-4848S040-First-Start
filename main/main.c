@@ -219,15 +219,24 @@ void app_main(void)
     
     // Initialize timing config from NVS (MUST be before display_init!)
     ESP_ERROR_CHECK(timing_config_init());
-    
+   
+     // Load application settings
+    ESP_ERROR_CHECK(app_settings_init());
+
+    // Small delay to let system stabilize
+    vTaskDelay(pdMS_TO_TICKS(100));
+   
     // Start UART console for timing adjustment
     ESP_ERROR_CHECK(uart_console_init());
 
-    // Load application settings
-    ESP_ERROR_CHECK(app_settings_init());
+   // Small delay to let system stabilize
+    vTaskDelay(pdMS_TO_TICKS(100));
 
     // Initialize WiFi and API polling
     ESP_ERROR_CHECK(wifi_manager_init());
+    
+    
+    
     ESP_ERROR_CHECK(fronius_api_start());
     ESP_ERROR_CHECK(ota_server_start());
     
